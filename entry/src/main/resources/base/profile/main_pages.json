@@ -201,6 +201,10 @@
     "pages/ch51/Ch51Geometry",
     "pages/ch51/Ch51Modal",
     "pages/ch51/Ch51MotionPath",
-    "pages/ch51/Ch51AnimExtend"
+    "pages/ch51/Ch51AnimExtend",
+    "pages/ch52/Index",
+    "pages/ch52/Ch52Basic",
+    "pages/ch52/Ch52Async",
+    "pages/ch52/Ch52Perf"
   ]
 }
