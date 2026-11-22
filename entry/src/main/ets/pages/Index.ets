@@ -272,6 +272,11 @@ struct Index {
       title: '第52篇：NAPI 原生互通',
       desc: 'ArkTS↔C++ 类型往返 + AsyncWork 异步 + 500 万数求和性能对比',
       url: 'pages/ch52/Index'
+    },
+    {
+      title: '第53篇：转场动画进阶',
+      desc: 'geometryTransition 一镜到底 / bindContentCover 自定义模态 / motionPath 路径动画 / @AnimatableExtend',
+      url: 'pages/ch53/Index'
     }
   ]
 
