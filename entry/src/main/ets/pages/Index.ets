@@ -264,8 +264,8 @@ struct Index {
       url: 'pages/ch50/Index'
     },
     {
-      title: '第51篇：转场动画进阶',
-      desc: 'geometryTransition 一镜到底 + bindContentCover 自定义模态 + motionPath + @AnimatableExtend',
+      title: '第51篇：LazyForEach 的失效清单',
+      desc: '五种「列表不动」+ 三种「白干」：没通知 / 换实例 / key 错 / 容器错 / 高度不给 / 整屏重建 / 退化成 forEach',
       url: 'pages/ch51/Index'
     },
     {

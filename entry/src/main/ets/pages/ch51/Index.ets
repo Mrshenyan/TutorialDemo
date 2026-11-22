@@ -1,87 +1,142 @@
 import { router } from '@kit.ArkUI'
 
-// Chapter 51 landing page: advanced transitions.
-// All four demos are NEW ground — ch20 already covered animation()/animateTo()/
-// transition()/sharedTransition()/pageTransition(), ch29 covered spring curves and
-// keyframeAnimateTo. This chapter adds geometryTransition, bindContentCover,
-// motionPath and @AnimatableExtend on top of that base.
+// Chapter 51 landing page: LazyForEach in depth.
+// ch16 showed the minimal IDataSource; this chapter is about the five ways the
+// list silently refuses to update, and how to tell them apart by counting the
+// calls the framework makes.
 @Entry
 @Component
 struct Ch51Index {
   build() {
     Scroll() {
-      Column({ space: 12 }) {
-        Text('第51篇：转场动画进阶——一镜到底与自绘动效')
+      Column({ space: 10 }) {
+        Text('第51篇：LazyForEach 的失效清单')
           .fontSize(22)
           .fontWeight(FontWeight.Bold)
-          .margin({ top: 24, bottom: 4 })
+          .margin({ top: 24, bottom: 2 })
 
-        Text('ch20 讲过 sharedTransition（跨页面飞）、ch29 讲过弹簧曲线。这一篇全是新东西：geometryTransition 同页一镜到底、bindContentCover 自定义模态转场、motionPath 路径动画、@AnimatableExtend 把不可动画的属性包成可动画。')
-          .fontSize(13)
+        Text('九个页面，九种「列表不动」或「白干一场」。每个页面都自己数：容器问了几次 totalCount、取了几条数据、真正构造了几个行组件。')
+          .fontSize(12)
           .fontColor('#666')
           .width('92%')
-          .margin({ bottom: 6 })
+          .margin({ bottom: 4 })
 
-        Text('① geometryTransition：一镜到底')
-          .fontSize(15)
+        Text('A · 框架到底问了几次')
+          .fontSize(14)
           .fontWeight(FontWeight.Medium)
-          .fontColor('#317af7')
+          .fontColor('#1565C0')
           .width('92%')
-          .textAlign(TextAlign.Start)
 
-        Button('点缩略图，图片原地长成全屏')
+        Button('300 条列表，滚动看计数')
           .width('92%')
           .backgroundColor('#1565C0')
-          .onClick(() => router.pushUrl({ url: 'pages/ch51/Ch51Geometry' } as router.RouterOptions))
+          .onClick(() => router.pushUrl({ url: 'pages/ch51/Ch51Probe' } as router.RouterOptions))
 
-        Text('② bindContentCover：自定义模态转场')
-          .fontSize(15)
+        Text('B · 改了数据，列表没动')
+          .fontSize(14)
           .fontWeight(FontWeight.Medium)
-          .fontColor('#317af7')
+          .fontColor('#2E7D32')
           .width('92%')
-          .textAlign(TextAlign.Start)
-          .margin({ top: 8 })
+          .margin({ top: 6 })
 
-        Button('全屏浮层，转场自己说了算')
+        Button('四种改法：静默 / 通知 / 换对象 / 重载')
           .width('92%')
           .backgroundColor('#2E7D32')
-          .onClick(() => router.pushUrl({ url: 'pages/ch51/Ch51Modal' } as router.RouterOptions))
+          .onClick(() => router.pushUrl({ url: 'pages/ch51/Ch51Silent' } as router.RouterOptions))
 
-        Text('③ motionPath：沿路径飞行')
-          .fontSize(15)
+        Text('C · 换了数据源实例')
+          .fontSize(14)
           .fontWeight(FontWeight.Medium)
-          .fontColor('#317af7')
+          .fontColor('#6A1B9A')
           .width('92%')
-          .textAlign(TextAlign.Start)
-          .margin({ top: 8 })
+          .margin({ top: 6 })
 
-        Button('小球沿 S 曲线飞，还能转头')
+        Button('this.src = new Xxx() 之后')
           .width('92%')
           .backgroundColor('#6A1B9A')
-          .onClick(() => router.pushUrl({ url: 'pages/ch51/Ch51MotionPath' } as router.RouterOptions))
+          .onClick(() => router.pushUrl({ url: 'pages/ch51/Ch51Replace' } as router.RouterOptions))
 
-        Text('④ @AnimatableExtend：自定义可动画属性')
-          .fontSize(15)
+        Text('D · key 的三条路')
+          .fontSize(14)
           .fontWeight(FontWeight.Medium)
-          .fontColor('#317af7')
+          .fontColor('#EF6C00')
           .width('92%')
-          .textAlign(TextAlign.Start)
-          .margin({ top: 8 })
+          .margin({ top: 6 })
 
-        Button('把 fontSize 包一层，animation() 就认了')
+        Button('id / index / group 三种 key')
+          .width('92%')
+          .backgroundColor('#EF6C00')
+          .onClick(() => router.pushUrl({ url: 'pages/ch51/Ch51Key' } as router.RouterOptions))
+
+        Text('E · 容器说了才算')
+          .fontSize(14)
+          .fontWeight(FontWeight.Medium)
+          .fontColor('#C62828')
+          .width('92%')
+          .margin({ top: 6 })
+
+        Button('List 里 vs Column 里')
           .width('92%')
           .backgroundColor('#C62828')
-          .onClick(() => router.pushUrl({ url: 'pages/ch51/Ch51AnimExtend' } as router.RouterOptions))
+          .onClick(() => router.pushUrl({ url: 'pages/ch51/Ch51Container' } as router.RouterOptions))
 
-        Text('本章全部 API 在 ch20/ch29 都没出现过；每个页面都是独立可玩的小实验，动画效果建议真机/模拟器逐个点。')
-          .fontSize(12)
+        Text('F · 退化：能刷新，但整屏重建')
+          .fontSize(14)
+          .fontWeight(FontWeight.Medium)
+          .fontColor('#F9A825')
+          .width('92%')
+          .margin({ top: 6 })
+
+        Button('key 带版本号 / cachedCount 开满')
+          .width('92%')
+          .backgroundColor('#F9A825')
+          .onClick(() => router.pushUrl({ url: 'pages/ch51/Ch51Degrade' } as router.RouterOptions))
+
+        Text('G · 退化：高度不给，懒加载作废')
+          .fontSize(14)
+          .fontWeight(FontWeight.Medium)
+          .fontColor('#00838F')
+          .width('92%')
+          .margin({ top: 6 })
+
+        Button('List 有高度 vs List 塞进 Scroll')
+          .width('92%')
+          .backgroundColor('#00838F')
+          .onClick(() => router.pushUrl({ url: 'pages/ch51/Ch51Height' } as router.RouterOptions))
+
+        Text('H · 退化成 forEach 了吗')
+          .fontSize(14)
+          .fontWeight(FontWeight.Medium)
+          .fontColor('#455A64')
+          .width('92%')
+          .margin({ top: 6 })
+
+        Button('LazyForEach / ForEach 同台对照')
+          .width('92%')
+          .backgroundColor('#455A64')
+          .onClick(() => router.pushUrl({ url: 'pages/ch51/Ch51ForEach' } as router.RouterOptions))
+
+        Text('I · 还有哪些写法拿不到视口')
+          .fontSize(14)
+          .fontWeight(FontWeight.Medium)
+          .fontColor('#AD1457')
+          .width('92%')
+          .margin({ top: 6 })
+
+        Button('100% / Column / Grid 三种误区')
+          .width('92%')
+          .backgroundColor('#AD1457')
+          .onClick(() => router.pushUrl({ url: 'pages/ch51/Ch51Viewport' } as router.RouterOptions))
+
+        Text('本章不介绍 LazyForEach 怎么写（ch16 已给最小模板），只回答「为什么它不动」和「怎么让它动」。')
+          .fontSize(11)
           .fontColor('#888')
           .width('92%')
           .margin({ top: 10 })
 
         Button('返回首页')
           .width('92%')
-          .margin({ top: 16 })
+          .margin({ top: 12, bottom: 16 })
           .onClick(() => router.back())
       }
       .width('100%')
