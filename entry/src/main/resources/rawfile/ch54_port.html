@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebMessagePort Client</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, "HarmonyOS Sans", sans-serif;
+      background: #0f1115;
+      color: #e8eaed;
+    }
+    h3 { margin: 0 0 8px; font-size: 15px; color: #64b5f6; }
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    button {
+      flex: 1;
+      padding: 8px;
+      border: none;
+      border-radius: 6px;
+      background: #1e88e5;
+      color: #fff;
+      font-size: 13px;
+    }
+    #status {
+      font-size: 12px;
+      color: #9aa3af;
+      margin-bottom: 8px;
+    }
+    #log {
+      font-size: 12px;
+      color: #c8d0da;
+      background: #1a1d22;
+      border-radius: 6px;
+      padding: 8px;
+      min-height: 60px;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <h3>网页这一侧</h3>
+  <div id="status">等待原生端口…</div>
+  <div class="row">
+    <button onclick="sendBurst()">连发 100 条</button>
+    <button onclick="sendOne()">发一条</button>
+  </div>
+  <div id="log">（消息记录）</div>
+
+  <script>
+    var port = null;
+    var seq = 0;
+
+    function append(text) {
+      var box = document.getElementById('log');
+      box.textContent = text + '\n' + box.textContent;
+    }
+
+    // The native side posts the port itself as the message payload.
+    window.addEventListener('message', function (event) {
+      if (event.data === '__init_port__' && event.ports && event.ports.length > 0) {
+        port = event.ports[0];
+        document.getElementById('status').textContent = '端口已建立';
+        port.onmessage = function (ev) {
+          append('[收到] ' + ev.data);
+        };
+        port.postMessage('web: 端口握手完成');
+      }
+    });
+
+    function sendOne() {
+      if (!port) { append('端口还没建立'); return; }
+      seq = seq + 1;
+      port.postMessage('web#' + seq);
+    }
+
+    function sendBurst() {
+      if (!port) { append('端口还没建立'); return; }
+      var start = Date.now();
+      for (var i = 0; i < 100; i++) {
+        seq = seq + 1;
+        port.postMessage('burst#' + seq);
+      }
+      append('[发出] 100 条，耗时 ' + (Date.now() - start) + ' ms');
+    }
+  </script>
+</body>
+</html>

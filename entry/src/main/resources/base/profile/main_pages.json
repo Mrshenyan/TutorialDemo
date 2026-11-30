@@ -215,6 +215,15 @@
     "pages/ch53/Ch53Geometry",
     "pages/ch53/Ch53Modal",
     "pages/ch53/Ch53MotionPath",
-    "pages/ch53/Ch53AnimExtend"
+    "pages/ch53/Ch53AnimExtend",
+    "pages/ch54/Index",
+    "pages/ch54/Ch54Port",
+    "pages/ch54/Ch54Embed",
+    "pages/ch55/Index",
+    "pages/ch55/Ch55Router",
+    "pages/ch56/Index",
+    "pages/ch56/Ch56Basic",
+    "pages/ch56/Ch56Position",
+    "pages/ch56/Ch56Commands"
   ]
 }

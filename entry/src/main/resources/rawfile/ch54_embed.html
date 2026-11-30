@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Native Embed</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 12px;
+      font-family: -apple-system, "HarmonyOS Sans", sans-serif;
+      background: #f4f6f9;
+      color: #1a1a1a;
+    }
+    h3 { margin: 0 0 6px; font-size: 15px; color: #1565c0; }
+    p { font-size: 12px; color: #6b7280; margin: 0 0 10px; }
+    .slot {
+      border: 2px dashed #9aa3af;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+      background: #fff;
+    }
+    .slot embed {
+      width: 180px;
+      height: 72px;
+      display: inline-block;
+    }
+    .caption { font-size: 11px; color: #9aa3af; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <h3>网页里的占位槽</h3>
+  <p>下面这个 &lt;embed&gt; 标签的 type 是 native/button，原生侧为它注册了同层渲染规则。如果规则生效，原生会收到 CREATE 回调并给出 embedId 与尺寸。</p>
+
+  <div class="slot">
+    <embed id="nativeSlot" type="native/button" />
+    <div class="caption">&lt;embed id="nativeSlot" type="native/button"&gt;</div>
+  </div>
+
+  <p style="margin-top:12px">改一下这个块的高度，原生侧应该收到 UPDATE；离开页面则收到 DESTROY。</p>
+  <button style="padding:8px 12px;border:none;border-radius:6px;background:#1565c0;color:#fff;font-size:13px"
+          onclick="resizeSlot()">改变尺寸触发 UPDATE</button>
+
+  <script>
+    var big = false;
+    function resizeSlot() {
+      big = !big;
+      var el = document.getElementById('nativeSlot');
+      el.style.width = big ? '260px' : '180px';
+      el.style.height = big ? '110px' : '72px';
+    }
+  </script>
+</body>
+</html>

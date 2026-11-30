@@ -1,96 +1,84 @@
-// Chapter 53 §D: @AnimatableExtend — teach animation() a new trick.
+// Chapter 53 §D: @AnimatableExtend — the difference only exists on
+// NON-animatable properties.
 //
-// ch8 introduced @Extend for style reuse. @Extend functions are NOT animatable:
-// a state change routed through an @Extend function swaps the value instantly.
-// @AnimatableExtend is the same shape, but the framework interpolates the
-// wrapped attributes between old and new values when driven by animation() or
-// animateTo.
+// fontSize, width, backgroundColor and the like are already animatable: an
+// ordinary @Extend wrapping them interpolates under .animation() just as well.
+// Polyline.points is NOT animatable, so the same @Extend body snaps while
+// @AnimatableExtend gets a frame-by-frame callback and deforms smoothly.
 //
-// Two usage notes encoded below:
-//  1. Only attribute-method calls may appear inside the function body.
-//  2. The component still needs a driver — here .animation() on the Text
-//     (attribute animation) animates the @AnimatableExtend call when the
-//     state variable changes.
-// One function can wrap SEVERAL attributes; they all interpolate together.
+// The parameter of an @AnimatableExtend function must be number (or a custom
+// type implementing AnimatableArithmetic). Here a single number drives several
+// vertices at once: the framework interpolates it and calls the function again
+// on every frame, so the points array is rebuilt with intermediate values.
 
-// Wraps fontSize + fontColor so one state flip animates both in sync.
-@AnimatableExtend(Text)
-function animTitle(size: number) {
-  .fontSize(size)
-  .fontColor(size > 40 ? '#C62828' : '#1565C0')
+// Same body as snapPeak below — only the decorator differs.
+@AnimatableExtend(Polyline)
+function animatablePeak(peak: number) {
+  .points([[10, 70], [55, peak], [100, 140 - peak], [145, peak], [190, 70]])
 }
 
-// The @Extend contrast case: identical body, but no interpolation — it snaps.
-@Extend(Text)
-function snapTitle(size: number) {
-  .fontSize(size)
-  .fontColor(size > 40 ? '#C62828' : '#1565C0')
+@Extend(Polyline)
+function snapPeak(peak: number) {
+  .points([[10, 70], [55, peak], [100, 140 - peak], [145, peak], [190, 70]])
 }
 
 @Entry
 @Component
 struct Ch53AnimExtendPage {
-  @State big: boolean = false
-  @State log: string = '分别点两个按钮，感受"插值"和"瞬切"的区别'
-
-  private nextSize(): number {
-    return this.big ? 56 : 22
-  }
+  // 70 = flat line, 10 = spike. One number drives all four moving vertices.
+  @State peak: number = 70
+  @State note: string = '点一次按钮，两条线同时换目标形状：上面逐帧变形，下面瞬间跳变。'
 
   build() {
-    Column({ space: 12 }) {
-      Text('D · @AnimatableExtend 自定义可动画属性')
+    Column({ space: 10 }) {
+      Text('D · @AnimatableExtend：让不可动画属性也能插值')
         .fontSize(20)
         .fontWeight(FontWeight.Bold)
         .margin({ top: 20 })
 
-      Text('ch8 的 @Extend 只能复用样式，不能动画。@AnimatableExtend 长得一样，但包在里面的属性会被框架逐帧插值——相当于自己给 animation() 注册了一个"可动画属性"。')
+      Text('fontSize 本来就是可动画属性，普通 @Extend 包它挂 .animation() 一样会平滑——拿它做对照组是错的。真正的差别要看系统不插值的 Polyline.points。')
         .fontSize(13)
         .fontColor('#666')
         .width('92%')
 
-      Text('对比一：@AnimatableExtend')
+      Text('对比一：@AnimatableExtend(Polyline)')
         .fontSize(15)
         .fontWeight(FontWeight.Medium)
-        .fontColor('#317af7')
+        .fontColor('#1565C0')
         .width('92%')
 
-      Text('我会平滑变大')
-        .animTitle(this.nextSize())
-        .animation({ duration: 600, curve: Curve.EaseInOut })
-        .width('92%')
-        .padding(8)
+      Polyline()
+        .animatablePeak(this.peak)
+        .animation({ duration: 900, curve: Curve.EaseInOut })
+        .size({ width: 200, height: 140 })
+        .stroke(Color.Blue)
+        .strokeWidth(3)
+        .backgroundColor('#E3F2FD')
 
-      Button('切换 @AnimatableExtend 版本')
-        .width('92%')
-        .backgroundColor('#1565C0')
-        .onClick(() => {
-          this.big = !this.big
-          this.log = 'animTitle：fontSize 和 fontColor 一起被插值，600ms 平滑过渡'
-        })
-
-      Text('对比二：普通 @Extend')
+      Text('对比二：普通 @Extend(Polyline)，函数体完全相同')
         .fontSize(15)
         .fontWeight(FontWeight.Medium)
         .fontColor('#C62828')
         .width('92%')
         .margin({ top: 8 })
 
-      Text('我是瞬切的')
-        .snapTitle(this.nextSize())
-        .animation({ duration: 600, curve: Curve.EaseInOut })
-        .width('92%')
-        .padding(8)
+      Polyline()
+        .snapPeak(this.peak)
+        .animation({ duration: 900, curve: Curve.EaseInOut })
+        .size({ width: 200, height: 140 })
+        .stroke(Color.Red)
+        .strokeWidth(3)
+        .backgroundColor('#FFEBEE')
 
-      Button('切换普通 @Extend 版本')
+      Button('点我：两条线同时换目标形状')
         .width('92%')
-        .backgroundColor('#C62828')
+        .backgroundColor('#6A1B9A')
         .onClick(() => {
-          this.big = !this.big
-          this.log = 'snapTitle：同样挂了 .animation()，但 @Extend 不参与插值——直接跳变'
+          this.peak = this.peak === 70 ? 10 : 70
+          this.note = '同一个 peak、同一个 .animation(900ms)：蓝线逐帧插值，红线一步跳到位。'
         })
 
-      Text(this.log)
+      Text(this.note)
         .fontSize(13)
         .fontColor('#317af7')
         .width('92%')
@@ -98,7 +86,7 @@ struct Ch53AnimExtendPage {
         .borderRadius(8)
         .backgroundColor('#F5F5F5')
 
-      Text('踩坑：函数体里只能写属性方法；@AnimatableExtend 标记的是"函数里包的属性可插值"，不是"函数自己会动"——驱动仍然是 animation() 或 animateTo。')
+      Text('踩坑：函数体里只能写属性方法；参数必须是 number 或实现 AnimatableArithmetic 的自定义类型；驱动仍然是 animation() / animateTo()。')
         .fontSize(12)
         .fontColor('#888')
         .width('92%')

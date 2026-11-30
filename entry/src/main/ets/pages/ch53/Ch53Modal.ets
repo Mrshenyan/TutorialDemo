@@ -38,7 +38,7 @@ struct Ch53ModalPage {
       Button('关掉我')
         .onClick(() => {
           this.getUIContext()?.animateTo({ duration: 250 }, () => {
-            this.showSystem = false
+            this.showSystem = !this.showSystem
           })
         })
     }
@@ -93,25 +93,33 @@ struct Ch53ModalPage {
         .fontColor('#666')
         .width('92%')
 
-      Button('看系统转场（DEFAULT）')
-        .width('92%')
-        .backgroundColor('#2E7D32')
-        .onClick(() => {
-          this.getUIContext()?.animateTo({ duration: 250 }, () => {
-            this.showSystem = true
+      Column(){
+        Button('看系统转场（DEFAULT）')
+          .width('92%')
+          .backgroundColor('#2E7D32')
+          .onClick(() => {
+            this.getUIContext()?.animateTo({ duration: 250 }, () => {
+              this.showSystem = !this.showSystem
+            })
+            this.log = '系统转场：框架自带的上滑'
           })
-          this.log = '系统转场：框架自带的上滑'
-        })
+      }
+      .width('100%')
+      .bindContentCover(this.showSystem, this.systemCover(), { modalTransition: ModalTransition.DEFAULT } as ContentCoverOptions)
 
-      Button('看自定义转场（NONE）')
-        .width('92%')
-        .backgroundColor('#6A1B9A')
-        .onClick(() => {
-          this.getUIContext()?.animateTo({ duration: 350 }, () => {
-            this.showCustom = true
+      Column(){
+        Button('看自定义转场（NONE）')
+          .width('92%')
+          .backgroundColor('#6A1B9A')
+          .onClick(() => {
+            this.getUIContext()?.animateTo({ duration: 350 }, () => {
+              this.showCustom = !this.showCustom
+            })
+            this.log = '自定义进场：从底部滑入 + 淡入'
           })
-          this.log = '自定义进场：从底部滑入 + 淡入'
-        })
+      }
+      .width('100%')
+      .bindContentCover(this.showCustom, this.customCover(), { modalTransition: ModalTransition.NONE } as ContentCoverOptions)
 
       Text(this.log)
         .fontSize(13)
@@ -128,7 +136,5 @@ struct Ch53ModalPage {
     }
     .width('100%')
     .height('100%')
-    .bindContentCover(this.showSystem, this.systemCover(), { modalTransition: ModalTransition.DEFAULT } as ContentCoverOptions)
-    .bindContentCover(this.showCustom, this.customCover(), { modalTransition: ModalTransition.NONE } as ContentCoverOptions)
   }
 }

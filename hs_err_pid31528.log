@@ -1,0 +1,277 @@
+#
+# There is insufficient memory for the Java Runtime Environment to continue.
+# Native memory allocation (mmap) failed to map 266338304 bytes. Error detail: G1 virtual space
+# Possible reasons:
+#   The system is out of physical RAM or swap space
+#   This process is running with CompressedOops enabled, and the Java Heap may be blocking the growth of the native heap
+# Possible solutions:
+#   Reduce memory load on the system
+#   Increase physical memory or swap space
+#   Check if swap backing store is full
+#   Decrease Java heap size (-Xmx/-Xms)
+#   Decrease number of Java threads
+#   Decrease Java thread stack sizes (-Xss)
+#   Set larger code cache with -XX:ReservedCodeCacheSize=
+#   JVM is running with Unscaled Compressed Oops mode in which the Java heap is
+#     placed in the first 4GB address space. The Java Heap base address is the
+#     maximum limit for the native heap growth. Please use -XX:HeapBaseMinAddress
+#     to set the Java Heap base and to place the Java Heap above 4GB virtual address.
+# This output file may be truncated or incomplete.
+#
+#  Out of Memory Error (os_windows.cpp:3766), pid=31528, tid=69132
+#
+# JRE version:  (25.0.2+1) (build )
+# Java VM: OpenJDK 64-Bit Server VM (25.0.2+1-b329.117, mixed mode, sharing, tiered, compressed oops, compressed class ptrs, g1 gc, windows-amd64)
+# No core dump will be written. Minidumps are not enabled by default on client versions of Windows
+#
+
+---------------  S U M M A R Y ------------
+
+Command Line: -Xmx512m D:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\lib\hvigor-java-daemon.jar 45050 000000503f370be3e33029e890b94321f57e1718400b9db8289b28e0d01148a6140db5f37d29ec5dd623cb1b944bf30a8b751bb20adcb4de5b8412e701818b6dd68e75436bf6bea6d5b5deca19db12ff7222ab3eea25664a15cf49e4d93b31f0
+
+Host: Intel(R) Core(TM) i7-8750H CPU @ 2.20GHz, 12 cores, 15G,  Windows 11 , 64 bit Build 22621 (10.0.22621.5305)
+Time: Sun Nov 29 17:32:10 2026 elapsed time: 0.044257 seconds (0d 0h 0m 0s)
+
+---------------  T H R E A D  ---------------
+
+Current thread (0x00000183a4cedc20):  JavaThread "Unknown thread" [_thread_in_vm, id=69132, stack(0x0000002dc4a00000,0x0000002dc4b00000) (1024K)]
+
+Stack: [0x0000002dc4a00000,0x0000002dc4b00000]
+Native frames: (J=compiled Java code, j=interpreted, Vv=VM code, C=native code)
+V  [jvm.dll+0x7c0cc9]  (no source info available)
+V  [jvm.dll+0x78a49d]  (no source info available)
+V  [jvm.dll+0xa0e693]  (no source info available)
+V  [jvm.dll+0xa10e8c]  (no source info available)
+V  [jvm.dll+0xa11583]  (no source info available)
+V  [jvm.dll+0x307b46]  (no source info available)
+V  [jvm.dll+0x7bced5]  (no source info available)
+V  [jvm.dll+0x7afe97]  (no source info available)
+V  [jvm.dll+0x40159e]  (no source info available)
+V  [jvm.dll+0x4093bb]  (no source info available)
+V  [jvm.dll+0x3f5bf9]  (no source info available)
+V  [jvm.dll+0x3f5eab]  (no source info available)
+V  [jvm.dll+0x3cc053]  (no source info available)
+V  [jvm.dll+0x3cccbe]  (no source info available)
+V  [jvm.dll+0x9d4a07]  (no source info available)
+V  [jvm.dll+0x466ce2]  (no source info available)
+V  [jvm.dll+0x9b8139]  (no source info available)
+V  [jvm.dll+0x508a01]  (no source info available)
+V  [jvm.dll+0x50a371]  (no source info available)
+C  [jli.dll+0x541a]  (no source info available)
+C  [ucrtbase.dll+0x29333]  (no source info available)
+C  [KERNEL32.DLL+0x1259d]  (no source info available)
+C  [ntdll.dll+0x5af78]  (no source info available)
+
+Lock stack of current Java thread (top to bottom):
+
+
+---------------  P R O C E S S  ---------------
+
+Threads class SMR info:
+_java_thread_list=0x00007ffbacd29108, length=0, elements={
+}
+
+Java Threads: ( => current thread )
+Total: 0
+
+Other Threads:
+  0x00000183a7041640 WorkerThread "GC Thread#0"                     [id=89060, stack(0x0000002dc4b00000,0x0000002dc4c00000) (1024K)]
+  0x00000183a7048710 ConcurrentGCThread "G1 Main Marker"            [id=77596, stack(0x0000002dc4c00000,0x0000002dc4d00000) (1024K)]
+  0x00000183a70492b0 WorkerThread "G1 Conc#0"                       [id=63040, stack(0x0000002dc4d00000,0x0000002dc4e00000) (1024K)]
+
+[error occurred during error reporting (printing all threads), id 0xc0000005, EXCEPTION_ACCESS_VIOLATION (0xc0000005) at pc=0x00007ffbac340caa]
+VM state: not at safepoint (not fully initialized)
+
+VM Mutex/Monitor currently owned by a thread:  ([mutex/lock_event])
+[0x00007ffbacdb1d10] Heap_lock - owner thread: 0x00000183a4cedc20
+
+Heap address: 0x00000000e0000000, size: 512 MB, Compressed Oops mode: 32-bit
+
+CDS archive(s) mapped at: [0x0000000000000000-0x0000000000000000-0x0000000000000000), size 0, SharedBaseAddress: 0x0000000800000000, ArchiveRelocationMode: 1.
+UseCompressedClassPointers 1, UseCompactObjectHeaders 0
+Narrow klass pointer bits 32, Max shift 3
+Narrow klass base: 0xffffffffffffffff, Narrow klass shift: -1
+Encoding Range: [0xffffffffffffffff - 0x000000007fffffff), (2147483648 bytes)
+Klass Range:    [0x0000000000000000 - 0x0000000000000000), (0 bytes)
+Klass ID Range:  [4294967295 - 0) (1)
+No protection zone.
+
+GC Precious Log:
+ CardTable entry size: 512
+ Card Set container configuration: InlinePtr #cards 5 size 8 Array Of Cards #cards 10 size 36 Howl #buckets 4 coarsen threshold 1843 Howl Bitmap #cards 512 size 80 coarsen threshold 460 Card regions per heap region 1 cards per card region 2048
+
+Heap:
+ garbage-first heap   total reserved 524288K, committed 0K, used 0K [0x00000000e0000000, 0x0000000100000000)
+  region size 1024K, 0 young (0K), 0 survivors (0K)
+
+Heap Regions: E=young(eden), S=young(survivor), O=old, HS=humongous(starts), HC=humongous(continues), CS=collection set, F=free, TAMS=top-at-mark-start, PB=parsable bottom
+
+Card table byte_map: [0x00000183ba1b0000,0x00000183ba2b0000] _byte_map_base: 0x00000183b9ab0000
+
+Marking Bits: (CMBitMap*) 0x00000183a7041dd0
+ Bits: [0x00000183ba2b0000, 0x00000183baab0000)
+
+GC Heap Usage History (0 events):
+No events
+
+Metaspace Usage History (0 events):
+No events
+
+Dll operation events (1 events):
+Event: 0.030 Loaded shared library D:\Program Files\Huawei\DevEco Studio\jbr\bin\java.dll
+
+Deoptimization events (0 events):
+No events
+
+Classes loaded (0 events):
+No events
+
+Classes unloaded (0 events):
+No events
+
+Classes redefined (0 events):
+No events
+
+Internal exceptions (0 events):
+No events
+
+VM Operations (0 events):
+No events
+
+Memory protections (0 events):
+No events
+
+Nmethod flushes (0 events):
+No events
+
+Events (0 events):
+No events
+
+
+Dynamic libraries:
+0x00007ff70ded0000 - 0x00007ff70deda000 	D:\Program Files\Huawei\DevEco Studio\jbr\bin\java.exe
+0x00007ffc30d50000 - 0x00007ffc30f67000 	C:\WINDOWS\SYSTEM32\ntdll.dll
+0x00007ffc2ebb0000 - 0x00007ffc2ec74000 	C:\WINDOWS\System32\KERNEL32.DLL
+0x00007ffc2e600000 - 0x00007ffc2e9d3000 	C:\WINDOWS\System32\KERNELBASE.dll
+0x00007ffc27870000 - 0x00007ffc27908000 	C:\WINDOWS\SYSTEM32\apphelp.dll
+0x00007ffc2e2e0000 - 0x00007ffc2e3f1000 	C:\WINDOWS\System32\ucrtbase.dll
+0x00007ffc18c40000 - 0x00007ffc18c5e000 	D:\Program Files\Huawei\DevEco Studio\jbr\bin\VCRUNTIME140.dll
+0x00007ffc0cc40000 - 0x00007ffc0cc57000 	D:\Program Files\Huawei\DevEco Studio\jbr\bin\jli.dll
+0x00007ffc2f060000 - 0x00007ffc2f211000 	C:\WINDOWS\System32\USER32.dll
+0x00007ffc2de70000 - 0x00007ffc2de96000 	C:\WINDOWS\System32\win32u.dll
+0x00007ffc2ff90000 - 0x00007ffc2ffb9000 	C:\WINDOWS\System32\GDI32.dll
+0x00007ffc17290000 - 0x00007ffc1752b000 	C:\WINDOWS\WinSxS\amd64_microsoft.windows.common-controls_6595b64144ccf1df_6.0.22621.5240_none_2710eadf7384a318\COMCTL32.dll
+0x00007ffc2df20000 - 0x00007ffc2e044000 	C:\WINDOWS\System32\gdi32full.dll
+0x00007ffc2ef70000 - 0x00007ffc2f017000 	C:\WINDOWS\System32\msvcrt.dll
+0x00007ffc2e240000 - 0x00007ffc2e2da000 	C:\WINDOWS\System32\msvcp_win.dll
+0x00007ffc2f020000 - 0x00007ffc2f051000 	C:\WINDOWS\System32\IMM32.DLL
+0x00007ffc28e00000 - 0x00007ffc28e0c000 	D:\Program Files\Huawei\DevEco Studio\jbr\bin\vcruntime140_1.dll
+0x00007ffc0ca10000 - 0x00007ffc0ca99000 	D:\Program Files\Huawei\DevEco Studio\jbr\bin\msvcp140.dll
+0x00007ffbabf60000 - 0x00007ffbaceb2000 	D:\Program Files\Huawei\DevEco Studio\jbr\bin\server\jvm.dll
+0x00007ffc2eda0000 - 0x00007ffc2ee51000 	C:\WINDOWS\System32\ADVAPI32.dll
+0x00007ffc30910000 - 0x00007ffc309b7000 	C:\WINDOWS\System32\sechost.dll
+0x00007ffc2de40000 - 0x00007ffc2de68000 	C:\WINDOWS\System32\bcrypt.dll
+0x00007ffc2ec80000 - 0x00007ffc2ed94000 	C:\WINDOWS\System32\RPCRT4.dll
+0x00007ffc30580000 - 0x00007ffc305f1000 	C:\WINDOWS\System32\WS2_32.dll
+0x00007ffc27970000 - 0x00007ffc279a4000 	C:\WINDOWS\SYSTEM32\WINMM.dll
+0x00007ffc2ccd0000 - 0x00007ffc2cd1d000 	C:\WINDOWS\SYSTEM32\POWRPROF.dll
+0x00007ffc27ff0000 - 0x00007ffc27ffa000 	C:\WINDOWS\SYSTEM32\VERSION.dll
+0x00007ffc2ccb0000 - 0x00007ffc2ccc3000 	C:\WINDOWS\SYSTEM32\UMPDC.dll
+0x00007ffc2cf10000 - 0x00007ffc2cf28000 	C:\WINDOWS\SYSTEM32\kernel.appcore.dll
+0x00007ffc28740000 - 0x00007ffc2874a000 	D:\Program Files\Huawei\DevEco Studio\jbr\bin\jimage.dll
+0x00007ffc2b5d0000 - 0x00007ffc2b802000 	C:\WINDOWS\SYSTEM32\DBGHELP.DLL
+0x00007ffc2ffd0000 - 0x00007ffc30363000 	C:\WINDOWS\System32\combase.dll
+0x00007ffc30c30000 - 0x00007ffc30d07000 	C:\WINDOWS\System32\OLEAUT32.dll
+0x00007ffc1b6c0000 - 0x00007ffc1b6f2000 	C:\WINDOWS\SYSTEM32\dbgcore.DLL
+0x00007ffc2e1c0000 - 0x00007ffc2e23b000 	C:\WINDOWS\System32\bcryptPrimitives.dll
+0x00007ffc18c00000 - 0x00007ffc18c1f000 	D:\Program Files\Huawei\DevEco Studio\jbr\bin\java.dll
+0x00007ffc30660000 - 0x00007ffc30801000 	C:\WINDOWS\System32\ole32.dll
+0x00007ffc2f220000 - 0x00007ffc2fac2000 	C:\WINDOWS\System32\SHELL32.dll
+0x00007ffc2e400000 - 0x00007ffc2e53f000 	C:\WINDOWS\System32\wintypes.dll
+
+JVMTI agents: none
+
+dbghelp: loaded successfully - version: 4.0.5 - missing functions: none
+symbol engine: initialized successfully - sym options: 0x614 - pdb path: .;D:\Program Files\Huawei\DevEco Studio\jbr\bin;C:\WINDOWS\SYSTEM32;C:\WINDOWS\WinSxS\amd64_microsoft.windows.common-controls_6595b64144ccf1df_6.0.22621.5240_none_2710eadf7384a318;D:\Program Files\Huawei\DevEco Studio\jbr\bin\server
+
+VM Arguments:
+jvm_args: -Xmx512m 
+java_command: D:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\lib\hvigor-java-daemon.jar 45050 000000503f370be3e33029e890b94321f57e1718400b9db8289b28e0d01148a6140db5f37d29ec5dd623cb1b944bf30a8b751bb20adcb4de5b8412e701818b6dd68e75436bf6bea6d5b5deca19db12ff7222ab3eea25664a15cf49e4d93b31f0
+java_class_path (initial): D:\Program Files\Huawei\DevEco Studio\tools\hvigor\hvigor\lib\hvigor-java-daemon.jar
+Launcher Type: SUN_STANDARD
+
+[Global flags]
+     intx CICompilerCount                          = 4                                         {product} {ergonomic}
+     uint ConcGCThreads                            = 3                                         {product} {ergonomic}
+     uint G1ConcRefinementThreads                  = 10                                        {product} {ergonomic}
+   size_t G1HeapRegionSize                         = 1048576                                   {product} {ergonomic}
+   size_t InitialHeapSize                          = 266338304                                 {product} {ergonomic}
+   size_t MarkStackSize                            = 4194304                                   {product} {ergonomic}
+   size_t MarkStackSizeMax                         = 536870912                                 {product} {ergonomic}
+   size_t MaxHeapSize                              = 536870912                                 {product} {command line}
+   size_t MinHeapDeltaBytes                        = 1048576                                   {product} {ergonomic}
+   size_t MinHeapSize                              = 8388608                                   {product} {ergonomic}
+    uintx NonNMethodCodeHeapSize                   = 5832704                                {pd product} {ergonomic}
+    uintx NonProfiledCodeHeapSize                  = 122945536                              {pd product} {ergonomic}
+    uintx ProfiledCodeHeapSize                     = 122880000                              {pd product} {ergonomic}
+    uintx ReservedCodeCacheSize                    = 251658240                              {pd product} {ergonomic}
+     bool SegmentedCodeCache                       = true                                      {product} {ergonomic}
+   size_t SoftMaxHeapSize                          = 536870912                              {manageable} {ergonomic}
+     bool UseCompressedOops                        = true                           {product lp64_product} {ergonomic}
+     bool UseG1GC                                  = true                                      {product} {ergonomic}
+     bool UseLargePagesIndividualAllocation        = false                                  {pd product} {ergonomic}
+
+Logging:
+Log output configuration:
+ #0: stdout all=warning uptime,level,tags foldmultilines=false
+ #1: stderr all=off uptime,level,tags foldmultilines=false
+
+Release file:
+<release file has not been read>
+Environment Variables:
+JAVA_HOME=D:\Program Files\Huawei\DevEco Studio\jbr
+CLASSPATH=.;D:\Program Files\BellSoft\LibericaJDK-17\\lib\dt.jar;D:\Program Files\BellSoft\LibericaJDK-17\\lib\tools.jar; 
+PATH=D:\Program Files\Huawei\DevEco Studio\tools\node;D:\Program Files\Huawei\DevEco Studio\jbr\bin;D:\Users\mrshe\AppData\Local\Programs\Python\Python312\Scripts\;D:\Users\mrshe\AppData\Local\Programs\Python\Python312\;D:\Program Files\BellSoft\LibericaJDK-17\bin\;C:\Program Files (x86)\Common Files\Oracle\Java\javapath;E:\cocos2d-x-cocos2d-x-4.0\templates;E:\cocos2d-x-cocos2d-x-4.0\tools\cocos2d-console\bin;\templates;cocos2dx\cocos2dx-cocos2d-x-3.17.2-ohos\tools\cocos2d-console\bin;cocos2d-x-4.0\templates;D:\Python27\;D:\Python27\Scripts;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;D:\Program Files\Git\cmd;D:\Program Files\nodejs\;E:\cocos2d-x-cocos2d-x-4.0\tools\cocos2d-console\bin;"D:\Program Files\BellSoft\LibericaJDK-17\\bin;D:\Program Files\BellSoft\LibericaJDK-17\\jre\bin;";C:\Program Files\GitHub CLI\;D:\Program Files (x86)\Tencent\微信web开发者工具;D:\Program Files (x86)\Cangjie\bin;D:\Program Files (x86)\Cangjie\tools\bin;D:\Program Files (x86)\Cangjie\tools\lib;D:\Program Files (x86)\Cangjie\runtime\lib\windows_x86_64_cjnative;C:\Users\mrshe\.cjpm\bin;C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR;C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common;G:\Program Files\CMake\bin;C:\Users\mrshe\AppData\Local\Programs\Python\Python311\Scripts\;C:\Users\mrshe\AppData\Local\Programs\Python\Python311\;D:\Cocos\Cocos2d-x\cocos2d-x-3.10\templates;D:\Cocos\Cocos2d-x\cocos2d-x-3.10\tools\cocos2d-console\bin;\cocos2dx\templates;2dxTest\cocos2dx\tools\cocos2d-console\bin;cocos2d-x-3.17.2\templates;\templates;cocos2dx\cocos2dx-cocos2d-x-3.17.2-ohos\tools\cocos2d-console\bin;cocos2d-x-4.0\templates;C:\Users\mrshe\AppData\Local\Microsoft\WindowsApps;D:\Program Files\Huawei\DevEco Studio\bin;;D:\Users\mrshe\AppData\Local\Programs\Microsoft VS Code\bin;C:\Users\mrshe\.lmstudio\bin;C:\Users\mrshe\.local\bin;D:\npm-global;C:\Users\mrshe\.dotnet\tools;D:\Users\mrshe\AppData\Local\Programs\Microsoft VS Code\bin\copilot-shim
+USERNAME=mrshe
+OS=Windows_NT
+PROCESSOR_IDENTIFIER=Intel64 Family 6 Model 158 Stepping 10, GenuineIntel
+TMP=E:\Users\mrshe\AppData\Local\Temp
+TEMP=E:\Users\mrshe\AppData\Local\Temp
+
+
+
+
+Compilation memory statistics disabled.
+
+Periodic native trim disabled
+
+JNI global refs:
+JNI global refs: 0, weak refs: 0
+
+JNI global refs memory usage: 0, weak refs: 0
+
+Process memory usage:
+Resident Set Size: 14204K (0% of 16616436K total physical memory with 638260K free physical memory)
+
+OOME stack traces (most recent first):
+Classloader memory used:
+
+---------------  S Y S T E M  ---------------
+
+OS:
+ Windows 11 , 64 bit Build 22621 (10.0.22621.5305)
+OS uptime: 17 days 19:27 hours
+Hyper-V role detected
+
+CPU: total 12 (initial active 12) (6 cores per cpu, 2 threads per core) family 6 model 158 stepping 10 microcode 0xde, cx8, cmov, fxsr, ht, mmx, 3dnowpref, sse, sse2, sse3, ssse3, sse4.1, sse4.2, popcnt, lzcnt, tsc, tscinvbit, avx, avx2, aes, erms, clmul, bmi1, bmi2, adx, fma, vzeroupper, clflush, clflushopt, hv, rdtscp, f16c
+Processor Information for the first 12 processors :
+  Max Mhz: 2201, Current Mhz: 2201, Mhz Limit: 2201
+
+Memory: 4k page, system-wide physical 16226M (623M free)
+TotalPageFile size 41827M (AvailPageFile size 8M)
+current process WorkingSet (physical memory assigned to process): 13M, peak: 13M
+current process commit charge ("private bytes"): 64M, peak: 318M
+
+vm_info: OpenJDK 64-Bit Server VM (25.0.2+1-b329.117) for windows-amd64 JRE (25.0.2+1-b329.117), built on 2026-04-20 with MS VC++ 17.14 (VS2022)
+
+END.

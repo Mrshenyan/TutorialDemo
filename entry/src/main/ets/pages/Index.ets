@@ -277,6 +277,21 @@ struct Index {
       title: '第53篇：转场动画进阶',
       desc: 'geometryTransition 一镜到底 / bindContentCover 自定义模态 / motionPath 路径动画 / @AnimatableExtend',
       url: 'pages/ch53/Index'
+    },
+    {
+      title: '第54篇：WebMessagePort 与同层渲染',
+      desc: '双向端口通道 + 批量吞吐实测 / native embed 生命周期与 surfaceId',
+      url: 'pages/ch54/Index'
+    },
+    {
+      title: '第55篇：HMRouter 路由实战',
+      desc: '注解式路由 + 登录拦截器 + 参数传递 + HMNavigation 容器',
+      url: 'pages/ch55/Index'
+    },
+    {
+      title: '第56篇：AVSession 媒体会话',
+      desc: '元数据与激活 / position.updateTime 外推实测 / 有效指令与 401 / 队列与播控闭环',
+      url: 'pages/ch56/Index'
     }
   ]
 
