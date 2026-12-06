@@ -6,7 +6,8 @@
   "author": "",
   "license": "",
   "dependencies": {
-    "libentry.so": "file:./src/main/cpp/types/libentry"
+    "libentry.so": "file:./src/main/cpp/types/libentry",
+    "libglrender.so": "file:./src/main/cpp/types/libglrender"
   }
 }
 

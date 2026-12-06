@@ -224,6 +224,9 @@
     "pages/ch56/Index",
     "pages/ch56/Ch56Basic",
     "pages/ch56/Ch56Position",
-    "pages/ch56/Ch56Commands"
+    "pages/ch56/Ch56Commands",
+    "pages/ch57/Index",
+    "pages/ch57/Ch57Basic",
+    "pages/ch57/Ch57Perf"
   ]
 }

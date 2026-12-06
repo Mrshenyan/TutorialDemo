@@ -292,6 +292,11 @@ struct Index {
       title: '第56篇：AVSession 媒体会话',
       desc: '元数据与激活 / position.updateTime 外推实测 / 有效指令与 401 / 队列与播控闭环',
       url: 'pages/ch56/Index'
+    },
+    {
+      title: '第57篇：XComponent + EGL 原生渲染',
+      desc: 'libraryname 注入回调 / EGL 上下文与 GLES 三角形 / 独立渲染线程 / 触摸与帧率实测',
+      url: 'pages/ch57/Index'
     }
   ]
 
