@@ -1,8 +1,11 @@
 import { AbilityConstant, Configuration, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { uiAppearance, window } from '@kit.ArkUI';
+import { deferredLink } from '@kit.AppLinkingKit';
+import { emitter } from '@kit.BasicServicesKit';
 import resourceManager from '@ohos.resourceManager';
 import { Ch50Trace } from '../pages/ch50data/Ch50Trace';
+import { CH63_OPEN_EVENT, Ch63LinkResult, parseLink } from '../pages/ch63/Ch63LinkParser';
 
 const DOMAIN = 0x0000;
 
@@ -13,6 +16,49 @@ export default class EntryAbility extends UIAbility {
   // 6.1.0.126 fails to load it), and a throwing field initializer kills the whole Ability at
   // construction -> white screen + "starting ability time out".
   private mainWindowStage?: window.WindowStage;
+  // ch63: deferredLink.popDeferredLink() is deliberately called only once per ability instance.
+  private deferredChecked: boolean = false;
+
+  // ch63: parse the incoming Want.uri into an allow-listed page target.
+  private resolveAppLink(want: Want): Ch63LinkResult {
+    const raw: string = typeof want.uri === 'string' ? want.uri : '';
+    return parseLink(raw);
+  }
+
+  // ch63: publish every parsed link into AppStorage so the target page can read it
+  // even when the link arrived through a cold start and loadContent skipped the home page.
+  private publishAppLink(result: Ch63LinkResult): void {
+    if (result.target.length === 0) {
+      return;
+    }
+    AppStorage.setOrCreate('ch63.link.target', result.target);
+    AppStorage.setOrCreate('ch63.link.raw', result.raw);
+    AppStorage.setOrCreate('ch63.link.source', result.source);
+    AppStorage.setOrCreate('ch63.link.params', result.params);
+  }
+
+  // ch63: App Linking deferred links survive a 10-minute install window and can be
+  // popped exactly once. If there was no direct Want.uri, fall back to that cached link.
+  private consumeDeferredLink(): void {
+    if (this.deferredChecked) {
+      return;
+    }
+    this.deferredChecked = true;
+    deferredLink.popDeferredLink().then((raw: string) => {
+      if (raw.length === 0) {
+        return;
+      }
+      const result: Ch63LinkResult = parseLink(raw);
+      if (result.target.length === 0) {
+        return;
+      }
+      this.publishAppLink(result);
+      // The home page (or any live page subscribing to this event) will route it.
+      emitter.emit<Ch63LinkResult>(CH63_OPEN_EVENT, { data: result });
+    }).catch((e: Error) => {
+      hilog.error(DOMAIN, 'testTag', 'deferredLink.popDeferredLink failed: %{public}s', JSON.stringify(e));
+    });
+  }
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     // ch50: milestone for the startup timeline (main thread, before any window).
@@ -71,8 +117,12 @@ export default class EntryAbility extends UIAbility {
 
     // ③ ch39: deep-link from a notification tap. If the launching Want carries `notifyTarget`
     //    (set by a notification's WantAgent), load that page instead of the home Index.
+    //    ch63: an App Linking Want.uri takes priority and is published to AppStorage before
+    //    the target page is created, so the page can read its parameters in aboutToAppear.
     this.mainWindowStage = windowStage;
-    const target: string | undefined = this.resolveNotifyTarget();
+    const appLink: Ch63LinkResult = this.resolveAppLink(this.launchWant);
+    this.publishAppLink(appLink);
+    const target: string | undefined = appLink.target.length > 0 ? appLink.target : this.resolveNotifyTarget();
     windowStage.loadContent(target ?? 'pages/Index', (err) => {
       if (err.code) {
         hilog.error(DOMAIN, 'testTag', 'Failed to load the content. Cause: %{public}s', JSON.stringify(err));
@@ -80,6 +130,9 @@ export default class EntryAbility extends UIAbility {
       }
       hilog.info(DOMAIN, 'testTag', '%{public}s', 'Succeeded in loading the content.');
     });
+
+    // ch63: safely attempt the one-shot deferred link even when there was no direct Want.uri.
+    this.consumeDeferredLink();
   }
 
   // ch39: read the `notifyTarget` page path from the launching Want, allowing only known pages.
@@ -95,6 +148,15 @@ export default class EntryAbility extends UIAbility {
   // ch39: when the app is already running and the user taps a notification, re-route to the target.
   onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     this.launchWant = want;
+    // ch63: a warm start must NOT call loadContent — that would reset the whole
+    // router stack. Publish the link and notify live pages through emitter instead.
+    const appLink: Ch63LinkResult = this.resolveAppLink(want);
+    if (appLink.target.length > 0) {
+      this.publishAppLink(appLink);
+      emitter.emit<Ch63LinkResult>(CH63_OPEN_EVENT, { data: appLink });
+      return;
+    }
+    // ch39: notification taps keep the original loadContent behavior for compatibility.
     const target: string | undefined = this.resolveNotifyTarget();
     if (target && this.mainWindowStage) {
       this.mainWindowStage.loadContent(target);

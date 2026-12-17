@@ -1,5 +1,7 @@
 import { router } from '@kit.ArkUI'
+import { emitter } from '@kit.BasicServicesKit'
 import { Ch50Trace } from './ch50data/Ch50Trace'
+import { CH63_OPEN_EVENT, Ch63LinkResult } from './ch63/Ch63LinkParser'
 
 // All tutorial chapters. Append a new entry here whenever a chapter sub-package is added.
 interface Chapter {
@@ -11,6 +13,15 @@ interface Chapter {
 @Entry
 @Component
 struct Index {
+  // ch63: warm-start App Linking events are received here even while this page is
+  // still on the router stack beneath a chapter page, so the stack is not reset.
+  private linkHandler: (ev: emitter.GenericEventData<Ch63LinkResult>) => void = (ev) => {
+    const result: Ch63LinkResult | undefined = ev.data
+    if (result && result.target.length > 0) {
+      router.pushUrl({ url: result.target } as router.RouterOptions)
+    }
+  }
+
   // The main project is a list of tutorials; each item jumps to that tutorial's page.
   private chapters: Chapter[] = [
     {
@@ -297,6 +308,36 @@ struct Index {
       title: '第57篇：XComponent + EGL 原生渲染',
       desc: 'libraryname 注入回调 / EGL 上下文与 GLES 三角形 / 独立渲染线程 / 触摸与帧率实测',
       url: 'pages/ch57/Index'
+    },
+    {
+      title: '第58篇：GPU 绘制引擎 drawing',
+      desc: 'Pen/Brush/Path 基础 / ShaderEffect 渐变 / PathEffect 虚线 / drawing 与 Canvas2D 性能实测',
+      url: 'pages/ch58/Index'
+    },
+    {
+      title: '第59篇：3D 场景图 ArkGraphics3D',
+      desc: 'Scene.load 空场景 / SceneResourceFactory 建节点 / Component3D 挂载 / 相机灯光材质',
+      url: 'pages/ch59/Index'
+    },
+    {
+      title: '第60篇：性能追踪 hiTraceMeter',
+      desc: '同步打点 / 异步 taskId 并发 / traceByValue 计数 / API22 采集状态监听',
+      url: 'pages/ch60/Index'
+    },
+    {
+      title: '第61篇：响应式布局与折叠屏',
+      desc: 'GridRow 断点 / WindowSize 与 ComponentSize / 窗口尺寸监听 / 折叠态降级',
+      url: 'pages/ch61/Index'
+    },
+    {
+      title: '第62篇：无障碍与适老化',
+      desc: '语义树 / accessibilityGroup / 焦点顺序 / fp 与 vp 字号缩放 / 对比度',
+      url: 'pages/ch62/Index'
+    },
+    {
+      title: '第63篇：AppLinking 深度链接',
+      desc: 'deferredLink / Want 冷启动与热启动 / 白名单与参数校验 / emitter 路由',
+      url: 'pages/ch63/Index'
     }
   ]
 
@@ -306,6 +347,12 @@ struct Index {
     if (Ch50Trace.tPageAppear === 0) {
       Ch50Trace.tPageAppear = Date.now()
     }
+    // ch63: subscribe once; the handler stays alive while this page is on the stack.
+    emitter.on<Ch63LinkResult>(CH63_OPEN_EVENT, this.linkHandler)
+  }
+
+  aboutToDisappear(): void {
+    emitter.off<Ch63LinkResult>(CH63_OPEN_EVENT, this.linkHandler)
   }
 
   build() {
