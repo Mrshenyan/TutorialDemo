@@ -67,22 +67,20 @@ struct Ch27Signature {
   // Export the canvas bitmap to a sandbox PNG file, return its file path.
   private async dumpCanvasToFile(): Promise<string> {
     try {
-      const dataUrl = this.ctx.toDataURL('image/png');
-      const parts = dataUrl.split(',');
-      const base64 = parts.length > 1 ? parts[1] : '';
-      const helper = new util.Base64Helper();
-      const bytes: Uint8Array = helper.decodeSync(base64);
-      // writeSync expects ArrayBuffer, so read the underlying buffer from the Uint8Array.
-      const buffer: ArrayBuffer = bytes.buffer as ArrayBuffer;
-
       const context = getContext(this) as common.UIAbilityContext;
-      const filePath = `${context.filesDir}/signature_${Date.now()}.png`;
-      console.log(`ccTestShow Path : ${filePath}`)
-      const file = fileIo.openSync(filePath, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE);
-      console.log(`ccTestShow  ${bytes}`)
-      fileIo.writeSync(file.fd, buffer)
-      console.log(`ccTestShow  ${file.fd}`)
-      fileIo.closeSync(file);
+      const filePath: string = `${context.filesDir}/signature_${Date.now()}.png`;
+      const dataUrl: string = this.ctx.toDataURL('image/png');
+      const parts: string[] = dataUrl.split(',');
+      const base64: string = parts.length > 1 ? parts[1] : '';
+      const helper: util.Base64Helper = new util.Base64Helper();
+      const bytes: Uint8Array = await helper.decode(base64);
+      const buffer: ArrayBuffer = bytes.buffer as ArrayBuffer;
+      const file: fileIo.File = await fileIo.open(filePath, fileIo.OpenMode.READ_WRITE | fileIo.OpenMode.CREATE);
+      try {
+        await fileIo.write(file.fd, buffer);
+      } finally {
+        await fileIo.close(file);
+      }
       return filePath;
     } catch (e) {
       const err = e as BusinessError;
@@ -94,11 +92,11 @@ struct Ch27Signature {
 
   // Save WITHOUT any permission: a system dialog lets the user pick the album.
   private async saveNoPermission(): Promise<void> {
-    const filePath = await this.dumpCanvasToFile();
+    const context = getContext(this) as common.UIAbilityContext;
+    const filePath: string = await this.dumpCanvasToFile();
     if (filePath.length === 0) {
       return;
     }
-    const context = getContext(this) as common.UIAbilityContext;
     const helper = photoAccessHelper.getPhotoAccessHelper(context);
     try {
       const uris: Array<string> = [fileUri.getUriFromPath(filePath)];
@@ -133,7 +131,7 @@ struct Ch27Signature {
       this.saveHint = `权限申请失败: ${err.message}`;
       return;
     }
-    const filePath = await this.dumpCanvasToFile();
+    const filePath: string = await this.dumpCanvasToFile();
     if (filePath.length === 0) {
       return;
     }
@@ -142,11 +140,17 @@ struct Ch27Signature {
       // createAsset creates an EMPTY asset and returns its URI;
       // we then copy our PNG bytes into it via file descriptors.
       const assetUri: string = await helper.createAsset(photoAccessHelper.PhotoType.IMAGE, 'png');
-      const srcFile = fileIo.openSync(filePath, fileIo.OpenMode.READ_ONLY);
-      const destFile = fileIo.openSync(assetUri, fileIo.OpenMode.READ_WRITE);
-      fileIo.copyFileSync(srcFile.fd, destFile.fd);
-      fileIo.closeSync(srcFile);
-      fileIo.closeSync(destFile);
+      const srcFile: fileIo.File = await fileIo.open(filePath, fileIo.OpenMode.READ_ONLY);
+      try {
+        const destFile: fileIo.File = await fileIo.open(assetUri, fileIo.OpenMode.READ_WRITE);
+        try {
+          await fileIo.copyFile(srcFile.fd, destFile.fd);
+        } finally {
+          await fileIo.close(destFile);
+        }
+      } finally {
+        await fileIo.close(srcFile);
+      }
       this.saveHint = `已写入相册（权限方案）: ${assetUri}`;
     } catch (e) {
       const err = e as BusinessError;
