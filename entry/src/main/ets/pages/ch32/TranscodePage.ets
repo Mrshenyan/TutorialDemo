@@ -11,21 +11,39 @@ import { fileIo } from '@kit.CoreFileKit';
 @Component
 struct Ch32Transcode {
   private transcoder: media.AVTranscoder | undefined = undefined;
+  private releasing: Promise<void> | undefined = undefined;
+  private running: boolean = false;
+  private disposed: boolean = false;
   @State progress: number = 0;
   @State status: string = 'idle';
   @State outPath: string = '';
 
   async runTranscode(): Promise<void> {
+    if (this.running || this.disposed) {
+      return;
+    }
     const ctx = getContext(this);
     const srcPath: string = ctx.filesDir + '/input.mp4';
     const dstPath: string = ctx.filesDir + '/output_' + Date.now() + '.mp4';
     this.status = 'preparing';
     this.progress = 0;
+    this.running = true;
+    let src: fileIo.File | undefined = undefined;
+    let dst: fileIo.File | undefined = undefined;
     try {
-      const src = fileIo.openSync(srcPath, fileIo.OpenMode.READ_ONLY);
-      const dst = fileIo.openSync(dstPath, fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE);
-      const stat = fileIo.statSync(srcPath);
+      src = await fileIo.open(srcPath, fileIo.OpenMode.READ_ONLY);
+      const stat: fileIo.Stat = await fileIo.stat(src.fd);
+      if (this.disposed) {
+        return;
+      }
+      dst = await fileIo.open(dstPath, fileIo.OpenMode.CREATE | fileIo.OpenMode.READ_WRITE);
+      if (this.disposed) {
+        return;
+      }
       this.transcoder = await media.createAVTranscoder();
+      if (this.disposed) {
+        return;
+      }
       this.transcoder.fdSrc = { fd: src.fd, offset: 0, length: stat.size };
       this.transcoder.fdDst = dst.fd;
       this.transcoder.on('progressUpdate', (p: number) => {
@@ -42,6 +60,9 @@ struct Ch32Transcode {
         audioBitrate: 96000
       };
       await this.transcoder.prepare(config);
+      if (this.disposed) {
+        return;
+      }
       this.status = 'transcoding';
       await this.transcoder.start();
       this.status = 'done';
@@ -51,18 +72,43 @@ struct Ch32Transcode {
       this.status = 'error ' + err.code + ' ' + err.message;
       console.error('transcode failed: ' + err.code + ' ' + err.message);
     } finally {
-      if (this.transcoder) {
-        await this.transcoder.release();
-        this.transcoder = undefined;
+      await this.releaseTranscoder();
+      await this.closeFile(dst);
+      await this.closeFile(src);
+      this.running = false;
+    }
+  }
+
+  private async closeFile(file: fileIo.File | undefined): Promise<void> {
+    if (file) {
+      try {
+        await fileIo.close(file);
+      } catch (error) {
+        console.error('close failed: ' + (error as BusinessError).message);
       }
     }
   }
 
-  aboutToDisappear(): void {
-    if (this.transcoder) {
-      this.transcoder.release();
-      this.transcoder = undefined;
+  // Share the release promise so teardown cannot race with closing the files.
+  private async releaseTranscoder(): Promise<void> {
+    try {
+      if (this.transcoder) {
+        this.releasing = this.transcoder.release();
+        this.transcoder = undefined;
+      }
+      if (this.releasing) {
+        await this.releasing;
+      }
+    } catch (error) {
+      console.error('release failed: ' + (error as BusinessError).message);
+    } finally {
+      this.releasing = undefined;
     }
+  }
+
+  aboutToDisappear(): void {
+    this.disposed = true;
+    this.releaseTranscoder();
   }
 
   build() {
